@@ -1,11 +1,31 @@
 "use strict";
+const Sequelize = require("sequelize");
 const DbService = require("moleculer-db");
+const DbAdapter = require("moleculer-db-adapter-sequelize");
 
 module.exports = {
   name: "items",
-  mixins: [DbService], // in-memory
+  mixins: [DbService],
+  adapter: new DbAdapter({
+    dialect: "mariadb",
+    host: process.env.MYSQL_HOST,
+    port: 3307, // MariaDB container port from docker-compose
+    username: process.env.MYSQL_USER,
+    password: process.env.MYSQL_PASSWORD,
+    database: process.env.MYSQL_DATABASE
+  }),
+  model: {
+    name: "Item",
+    define: {
+      name: { type: Sequelize.STRING, allowNull: false },
+      qty: { type: Sequelize.INTEGER, allowNull: false }
+    },
+    options: {
+      timestamps: true
+    }
+  },
   settings: {
-    fields: ["_id", "name", "qty"],
+    fields: ["id", "name", "qty"],
     entityValidator: {
       name: { type: "string", min: 1 },
       qty: { type: "number", integer: true, min: 0 }
