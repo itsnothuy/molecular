@@ -308,7 +308,8 @@ rm -f moleculer.log 2>/dev/null
 print_status "SUCCESS" "Test completed!"
 echo
 print_status "INFO" "Summary:"
-print_status "INFO" "- MariaDB container: Running on port 3307"
+MYSQL_PORT=$(grep MYSQL_PORT .env | cut -d '=' -f2)
+print_status "INFO" "- MariaDB container: Running on port $MYSQL_PORT"
 print_status "INFO" "- Database: moleculer_saas created"
 print_status "INFO" "- API: All endpoints tested successfully"
 print_status "INFO" "- Data persistence: Verified in MariaDB"
