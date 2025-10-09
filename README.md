@@ -8,7 +8,7 @@ A tiny Moleculer starter for a SaaS dashboard with JWT authentication, user mana
 - **Role-Based Access Control**: Admin and user roles
 - **Bootstrap Admin**: First user becomes admin automatically
 - **Rate Limiting**: Built-in protection against brute-force attacks
-- **In-Memory Database**: Quick prototyping with moleculer-db
+- **MariaDB Integration**: Persistent storage with Sequelize ORM
 
 ## Quick Start
 
@@ -18,7 +18,13 @@ A tiny Moleculer starter for a SaaS dashboard with JWT authentication, user mana
 npm install
 ```
 
-### 2. Start the Server
+### 2. Start MariaDB Container
+
+```bash
+docker-compose up -d mariadb
+```
+
+### 3. Start the Server
 
 ```bash
 npx moleculer-runner --hot services/*.service.js
@@ -26,7 +32,7 @@ npx moleculer-runner --hot services/*.service.js
 
 The server will start on `http://localhost:3000`
 
-### 3. Test the API
+### 4. Test the API
 
 #### Bootstrap: Create First Admin
 ```bash
@@ -95,6 +101,10 @@ Create a `.env` file:
 JWT_SECRET=change_me
 JWT_ISSUER=moleculer-saas
 PORT=3000
+MYSQL_HOST=localhost
+MYSQL_USER=root
+MYSQL_PASSWORD=123
+MYSQL_DATABASE=moleculer_saas
 ```
 
 ## Project Structure
@@ -104,15 +114,14 @@ moleculer-jwt-saas/
 ├─ services/
 │  ├─ api.service.js        # API Gateway: JWT verify + RBAC
 │  ├─ auth.service.js       # register, login, me
-│  ├─ users.service.js      # in-memory users (moleculer-db)
-│  └─ items.service.js      # simple inventory (moleculer-db)
+│  ├─ users.service.js      # MariaDB users (Sequelize ORM)
+│  └─ items.service.js      # Simple inventory (MariaDB + Sequelize)
 ├─ package.json
 └─ .env                     # JWT_SECRET=...  JWT_ISSUER=...
 ```
 
 ## Next Steps
 
-- Replace in-memory DB with MongoDB or PostgreSQL
 - Add refresh tokens for longer sessions
 - Implement user management UI
 - Add more sophisticated RBAC rules

@@ -168,6 +168,9 @@ ADMIN_RESPONSE=$(curl -s -X POST http://localhost:3000/api/auth/register \
 
 if [[ $ADMIN_RESPONSE == *"admin"* ]]; then
     print_status "SUCCESS" "Admin created: $ADMIN_RESPONSE"
+    print_status "INFO" "Waiting 5 seconds for DB to sync..."
+    sleep 5
+    print_status "Email:" admin@example.com
 else
     print_status "ERROR" "Failed to create admin: $ADMIN_RESPONSE"
 fi
@@ -181,6 +184,9 @@ ADMIN_TOKEN=$(curl -s -X POST http://localhost:3000/api/auth/login \
 
 if [[ $ADMIN_TOKEN != "null" && $ADMIN_TOKEN != "" ]]; then
     print_status "SUCCESS" "Admin login successful (token: ${ADMIN_TOKEN:0:50}...)"
+    print_status "INFO" "Waiting 5 seconds for DB to sync..."
+    sleep 5
+    print_status "INFO" "Email:" admin@example.com
 else
     print_status "ERROR" "Admin login failed"
 fi
@@ -195,6 +201,10 @@ EMP_RESPONSE=$(curl -s -X POST http://localhost:3000/api/auth/register \
 
 if [[ $EMP_RESPONSE == *"user"* ]]; then
     print_status "SUCCESS" "Employee created: $EMP_RESPONSE"
+    print_status "INFO" "Waiting 5 seconds for DB to sync..."
+    sleep 5
+    print_status "INFO""Email:" employee@example.com
+    
 else
     print_status "ERROR" "Failed to create employee: $EMP_RESPONSE"
 fi
@@ -208,6 +218,9 @@ EMP_TOKEN=$(curl -s -X POST http://localhost:3000/api/auth/login \
 
 if [[ $EMP_TOKEN != "null" && $EMP_TOKEN != "" ]]; then
     print_status "SUCCESS" "Employee login successful (token: ${EMP_TOKEN:0:50}...)"
+    print_status "INFO" "Waiting 5 seconds for DB to sync..."
+    sleep 5
+    print_status "INFO" "Email:" employee@example.com
 else
     print_status "ERROR" "Employee login failed"
 fi
@@ -221,16 +234,22 @@ echo
 
 # Test 6: Admin creates item
 print_status "INFO" "7.6 Admin creates item..."
-ITEM_CREATE_RESPONSE=$(curl -s -X POST http://localhost:3000/api/items \
-  -H "Authorization: Bearer $ADMIN_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Paper","qty":50}')
 
-if [[ $ITEM_CREATE_RESPONSE == *"Paper"* ]]; then
-    print_status "SUCCESS" "Item created: $ITEM_CREATE_RESPONSE"
-else
-    print_status "ERROR" "Failed to create item: $ITEM_CREATE_RESPONSE"
-fi
+ITEMS=("Paper" "Scissor" "Eraser" "Notebook" "Pen" "Pencil" "Marker" "Ruler" "Sharpener" "Glue")
+
+for ITEM in "${ITEMS[@]}"; do
+  ITEM_CREATE_RESPONSE=$(curl -s -X POST http://localhost:3000/api/items \
+    -H "Authorization: Bearer $ADMIN_TOKEN" \
+    -H "Content-Type: application/json" \
+    -d "{\"name\":\"$ITEM\",\"qty\":50}")
+
+  if [[ $ITEM_CREATE_RESPONSE == *"$ITEM"* ]]; then
+      print_status "SUCCESS" "Item '$ITEM' created: $ITEM_CREATE_RESPONSE"
+  else
+      print_status "ERROR" "Failed to create item '$ITEM': $ITEM_CREATE_RESPONSE"
+  fi
+  echo
+done
 echo
 
 # Test 7: Employee tries to POST items (should fail)
