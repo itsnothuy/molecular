@@ -79,4 +79,4 @@
 
 ---
 
-**Prepared by**: [Your Name]
+**Prepared by**: GPT :))
